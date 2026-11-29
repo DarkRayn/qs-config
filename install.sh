@@ -3,6 +3,7 @@
 # Safe to re-run.
 #   ./install.sh                 full install
 #   ./install.sh --no-autostart  skip editing hyprland.conf
+#   ./install.sh --no-terminal   skip kitty/fastfetch/cava configs
 #   ./install.sh --deps-only     only check/install packages
 set -euo pipefail
 
@@ -71,10 +72,42 @@ add_autostart() {
   fi
 }
 
-DO_LINK=1; DO_AUTOSTART=1
+link_file() {
+  local src="$1" dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if [[ -L "$dst" && "$(readlink -f "$dst")" == "$(readlink -f "$src")" ]]; then
+    say "Already linked: $dst"
+    return
+  fi
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    local bak="$dst.bak-$(date +%Y%m%d-%H%M%S)"
+    mv "$dst" "$bak"
+    say "Backed up $dst to $bak"
+  fi
+  ln -s "$src" "$dst"
+  say "Linked $dst"
+}
+
+link_terminal() {
+  link_file "$REPO/config/kitty/qs-theme.conf" "$CFG/kitty/qs-theme.conf"
+  local kc="$CFG/kitty/kitty.conf"
+  if [[ ! -f "$kc" ]]; then
+    printf '# qs-config\ninclude qs-theme.conf\n' > "$kc"
+    say "Created $kc"
+  elif ! grep -q 'qs-theme.conf' "$kc"; then
+    printf '\n# qs-config\ninclude qs-theme.conf\n' >> "$kc"
+    say "Added include to $kc"
+  fi
+  link_file "$REPO/config/fastfetch/config.jsonc" "$CFG/fastfetch/config.jsonc"
+  link_file "$REPO/config/fastfetch/arch-gradient.txt" "$CFG/fastfetch/arch-gradient.txt"
+  link_file "$REPO/config/cava-terminal.conf" "$CFG/cava/config"
+}
+
+DO_LINK=1; DO_AUTOSTART=1; DO_TERM=1
 for a in "$@"; do
   case "$a" in
-    --deps-only) DO_LINK=0; DO_AUTOSTART=0 ;;
+    --deps-only) DO_LINK=0; DO_AUTOSTART=0; DO_TERM=0 ;;
+    --no-terminal) DO_TERM=0 ;;
     --no-autostart) DO_AUTOSTART=0 ;;
     *) warn "Unknown option: $a"; exit 1 ;;
   esac
@@ -82,5 +115,6 @@ done
 
 install_deps
 ((DO_LINK)) && link_config
+((DO_TERM)) && link_terminal
 ((DO_AUTOSTART)) && add_autostart
 say "Done. Start it with: qs"

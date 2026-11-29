@@ -1,0 +1,96 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "~/.config/fastfetch/arch-gradient.txt",
+    "color": {
+      "1": "38;2;63;216;208",
+      "2": "38;2;82;207;218",
+      "3": "38;2;100;198;229",
+      "4": "38;2;118;189;240",
+      "5": "38;2;137;180;250",
+      "6": "38;2;166;147;241",
+      "7": "38;2;196;114;232",
+      "8": "38;2;226;80;223",
+      "9": "38;2;255;47;214"
+    },
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "38;2;63;216;208",
+      "title": "38;2;255;47;214"
+    }
+  },
+  "modules": [
+    "title",
+    {
+      "type": "custom",
+      "format": "──────────────────────"
+    },
+    {
+      "type": "os",
+      "key": "OS       "
+    },
+    {
+      "type": "kernel",
+      "key": "KERNEL   "
+    },
+    {
+      "type": "uptime",
+      "key": "UPTIME   "
+    },
+    {
+      "type": "packages",
+      "key": "PACKAGES "
+    },
+    {
+      "type": "wm",
+      "key": "WM       "
+    },
+    {
+      "type": "terminal",
+      "key": "TERM     "
+    },
+    {
+      "type": "shell",
+      "key": "SHELL    "
+    },
+    {
+      "type": "cpu",
+      "key": "CPU      "
+    },
+    {
+      "type": "gpu",
+      "key": "GPU      "
+    },
+    {
+      "type": "memory",
+      "key": "MEMORY   "
+    },
+    {
+      "type": "disk",
+      "key": "DISK     "
+    },
+    {
+      "type": "custom",
+      "key": "SESSION  ",
+      "format": "// NIGHT CITY"
+    },
+    {
+      "type": "custom",
+      "key": "PROFILE  ",
+      "format": "NETRUNNER"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "block"
+    }
+  ]
+}
