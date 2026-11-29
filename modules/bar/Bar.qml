@@ -57,17 +57,19 @@ Variants {
                 spacing: 10
 
                 Rectangle {
-                    implicitWidth: ncText.implicitWidth + 24
+                    implicitWidth: darkLakeText.implicitWidth + 24
                     implicitHeight: 22
                     radius: 8
-                    color: Theme.cyan
+                    color: Theme.panel
+                    border.width: 1
+                    border.color: Theme.magenta
                     Text {
-                        id: ncText
+                        id: darkLakeText
                         anchors.centerIn: parent
-                        text: "NC//"
-                        color: Theme.onAccent
-                        font.family: Theme.mono
-                        font.pixelSize: Theme.fontSize
+                        text: "◈ DL//"
+                        color: Theme.cyan
+                        font.family: "FantasqueSansM Nerd Font"
+                        font.pixelSize: 13
                         font.bold: true
                     }
                 }
