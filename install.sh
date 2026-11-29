@@ -100,6 +100,10 @@ link_terminal() {
   fi
   link_file "$REPO/config/fastfetch/config.jsonc" "$CFG/fastfetch/config.jsonc"
   link_file "$REPO/config/fastfetch/arch-gradient.txt" "$CFG/fastfetch/arch-gradient.txt"
+  link_file "$REPO/config/fastfetch/compact.jsonc" "$CFG/fastfetch/compact.jsonc"
+  link_file "$REPO/config/fastfetch/small.jsonc" "$CFG/fastfetch/small.jsonc"
+  link_file "$REPO/config/fastfetch/arch-small.txt" "$CFG/fastfetch/arch-small.txt"
+  link_file "$REPO/config/fish/functions/qsfetch.fish" "$CFG/fish/functions/qsfetch.fish"
   link_file "$REPO/config/cava-terminal.conf" "$CFG/cava/config"
 }
 

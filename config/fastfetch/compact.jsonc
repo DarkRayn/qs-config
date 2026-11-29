@@ -1,0 +1,79 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "38;2;63;216;208",
+      "title": "38;2;255;47;214"
+    }
+  },
+  "modules": [
+    "title",
+    {
+      "type": "custom",
+      "format": "──────────────────────"
+    },
+    {
+      "type": "os",
+      "key": "OS       "
+    },
+    {
+      "type": "kernel",
+      "key": "KERNEL   "
+    },
+    {
+      "type": "uptime",
+      "key": "UPTIME   "
+    },
+    {
+      "type": "packages",
+      "key": "PACKAGES "
+    },
+    {
+      "type": "wm",
+      "key": "WM       "
+    },
+    {
+      "type": "terminal",
+      "key": "TERM     "
+    },
+    {
+      "type": "shell",
+      "key": "SHELL    "
+    },
+    {
+      "type": "cpu",
+      "key": "CPU      "
+    },
+    {
+      "type": "gpu",
+      "key": "GPU      "
+    },
+    {
+      "type": "memory",
+      "key": "MEMORY   "
+    },
+    {
+      "type": "disk",
+      "key": "DISK     "
+    },
+    {
+      "type": "custom",
+      "key": "SESSION  ",
+      "format": "// NIGHT CITY"
+    },
+    {
+      "type": "custom",
+      "key": "PROFILE  ",
+      "format": "NETRUNNER"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "block"
+    }
+  ]
+}
