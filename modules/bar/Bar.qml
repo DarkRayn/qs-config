@@ -72,6 +72,30 @@ Variants {
                     }
                 }
 
+                Rectangle {
+                    implicitWidth: runText.implicitWidth + 20
+                    implicitHeight: 22
+                    radius: 7
+                    color: Theme.alpha(Theme.magenta, UiState.launcherOpen ? 0.28 : 0.10)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.magenta, 0.65)
+
+                    Text {
+                        id: runText
+                        anchors.centerIn: parent
+                        text: "RUN"
+                        color: Theme.magenta
+                        font.family: Theme.mono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: UiState.launcherOpen = !UiState.launcherOpen
+                    }
+                }
+
                 RowLayout {
                     spacing: 4
                     Repeater {

@@ -6,6 +6,7 @@ import QtQuick
 Singleton {
     id: root
     property bool quickOpen: false
+    property bool launcherOpen: false
     property bool dnd: false
     property string activePlugin: ""
 
