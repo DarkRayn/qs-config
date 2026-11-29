@@ -1,0 +1,12 @@
+{
+  "id": "ollama",
+  "title": "OLLAMA // LOCAL",
+  "enabled": true,
+  "slot": "barLeft",
+  "popupAlign": "left",
+  "tint": "magenta",
+  "barEntry": "BarWidget.qml",
+  "popupEntry": "PopupView.qml",
+  "popupWidth": 440,
+  "popupHeight": 460
+}

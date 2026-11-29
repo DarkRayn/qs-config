@@ -1,0 +1,15 @@
+# One pacman package per line (official repos). Comments allowed.
+# Quickshell itself is checked separately by install.sh.
+ttf-jetbrains-mono-nerd
+networkmanager
+pipewire
+wireplumber
+upower
+bluez
+brightnessctl
+kitty
+fastfetch
+cava
+jq
+curl
+ollama-cuda
