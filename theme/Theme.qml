@@ -32,6 +32,7 @@ QtObject {
 
     // Geometry
     readonly property int barHeight: 36
+    readonly property int dockHeight: 64
     readonly property int gap: 8
     readonly property int gapOuter: 12
     readonly property int radius: 12
