@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import "../../theme"
+import "../../services"
 import "../../components"
 
 Panel {
@@ -33,6 +34,24 @@ Panel {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: Qt.formatDateTime(root.now, "MMMM yyyy").toUpperCase()
+            color: Theme.muted
+            font.family: Theme.mono
+            font.pixelSize: 11
+        }
+        Text {
+            width: parent.width
+            visible: Weather.ready
+            horizontalAlignment: Text.AlignHCenter
+            text: Weather.glyph + "  " + Weather.temp + "\u00b0" + Weather.unit + "  " + Weather.label
+            color: Theme.periwinkle
+            font.family: Theme.mono
+            font.pixelSize: 11
+        }
+        Text {
+            width: parent.width
+            visible: Weather.ready
+            horizontalAlignment: Text.AlignHCenter
+            text: "H " + Weather.high + "\u00b0   L " + Weather.low + "\u00b0"
             color: Theme.muted
             font.family: Theme.mono
             font.pixelSize: 11

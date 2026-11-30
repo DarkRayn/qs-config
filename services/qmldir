@@ -6,3 +6,4 @@ singleton Cava 1.0 Cava.qml
 singleton UiState 1.0 UiState.qml
 singleton Plugins 1.0 Plugins.qml
 singleton Ollama 1.0 Ollama.qml
+singleton Weather 1.0 Weather.qml

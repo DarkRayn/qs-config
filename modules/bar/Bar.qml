@@ -165,6 +165,7 @@ Variants {
                     font.family: Theme.mono
                     font.pixelSize: Theme.fontSize
                 }
+                WeatherChip {}
             }
 
             // Right: tray + meters + power
