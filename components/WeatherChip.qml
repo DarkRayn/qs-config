@@ -11,7 +11,7 @@ Row {
         text: Weather.glyph
         color: Theme.periwinkle
         font.family: Theme.mono
-        font.pixelSize: 13
+        font.pixelSize: 15
     }
     Text {
         text: Weather.temp + "\u00b0" + Weather.unit

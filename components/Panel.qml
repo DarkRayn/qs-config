@@ -19,7 +19,7 @@ Rectangle {
     Item {
         id: body
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 20
         anchors.topMargin: 34
     }
 

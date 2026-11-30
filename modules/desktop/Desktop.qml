@@ -29,7 +29,7 @@ Variants {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-desktop"
 
-        CalendarWidget { x: 0; y: 0; width: 224; height: 270 }
+        CalendarWidget { x: 0; y: 0; width: 224; height: 288 }
         MonitorWidget { x: 236; y: 0; width: 460; height: 140 }
         MediaWidget { x: 236; y: 152; width: 460; height: 170 }
         VisualizerWidget {
