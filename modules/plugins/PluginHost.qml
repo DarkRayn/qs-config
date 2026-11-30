@@ -60,6 +60,7 @@ Scope {
             anchors.fill: parent
             title: (host.currentPlugin?.title ?? "PLUGIN").toUpperCase()
             tint: host.pluginTint
+            color: Theme.popupGlass
 
             Loader {
                 id: popupLoader

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -14,30 +15,62 @@ Scope {
 
     property var filteredApps: []
 
+    // Launch counts, persisted so frequently used apps rank first
+    property var usage: ({})
+    readonly property string usagePath: Quickshell.env("HOME") + "/.local/state/qs-config/launcher-usage.json"
+
+    function isSubsequence(q, s): bool {
+        let i = 0;
+        for (let j = 0; j < s.length && i < q.length; j++) {
+            if (s[j] === q[i])
+                i++;
+        }
+        return i === q.length;
+    }
+
+    function score(app, q): int {
+        const name = app.name.toLowerCase();
+        if (name.startsWith(q))
+            return 100;
+        if (name.split(/[\s\-_.]+/).some(w => w.startsWith(q)))
+            return 80;
+        if (name.includes(q))
+            return 60;
+        if (isSubsequence(q, name))
+            return 40;
+
+        const rest = [
+            app.genericName || "",
+            app.comment || "",
+            (app.keywords || []).join(" "),
+            (app.categories || []).join(" ")
+        ].join(" ").toLowerCase();
+
+        return rest.includes(q) ? 20 : 0;
+    }
+
     function refreshApps(): void {
         const query = search.text.trim().toLowerCase();
         const apps = DesktopEntries.applications.values;
-        const matches = [];
+        const scored = [];
 
         for (let i = 0; i < apps.length; i++) {
             const app = apps[i];
             if (!app || app.noDisplay || !app.name)
                 continue;
 
-            const searchable = [
-                app.name,
-                app.genericName || "",
-                app.comment || "",
-                (app.keywords || []).join(" "),
-                (app.categories || []).join(" ")
-            ].join(" ").toLowerCase();
+            const s = query ? score(app, query) : 1;
+            if (s <= 0)
+                continue;
 
-            if (!query || searchable.includes(query))
-                matches.push(app);
+            const used = Math.min(usage[app.id] || 0, 10);
+            scored.push({ app: app, rank: s + used * 2 });
         }
 
-        filteredApps = matches;
-        appList.currentIndex = matches.length > 0 ? 0 : -1;
+        scored.sort((a, b) => (b.rank - a.rank) || a.app.name.localeCompare(b.app.name));
+
+        filteredApps = scored.map(x => x.app);
+        appList.currentIndex = filteredApps.length > 0 ? 0 : -1;
     }
 
     function close(): void {
@@ -49,8 +82,30 @@ Scope {
             return;
 
         const app = filteredApps[appList.currentIndex];
+
+        const u = Object.assign({}, usage);
+        u[app.id] = (u[app.id] || 0) + 1;
+        usage = u;
+        Quickshell.execDetached([
+            "sh", "-c",
+            'mkdir -p "$(dirname "$2")" && printf %s "$1" > "$2"',
+            "sh", JSON.stringify(u), usagePath
+        ]);
+
         close();
         app.execute();
+    }
+
+    FileView {
+        path: root.usagePath
+        onLoaded: {
+            try {
+                root.usage = JSON.parse(text());
+            } catch (e) {
+                root.usage = ({});
+            }
+            root.refreshApps();
+        }
     }
 
     IpcHandler {
@@ -102,6 +157,7 @@ Scope {
                 height: 520
                 title: "RUN // APPLICATION INDEX"
                 tint: Theme.cyan
+                color: Theme.popupGlass
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -233,12 +289,11 @@ Scope {
                                     border.width: 1
                                     border.color: Theme.alpha(Theme.magenta, 0.3)
 
-                                    Text {
+                                    IconImage {
                                         anchors.centerIn: parent
-                                        text: "APP"
-                                        color: Theme.magenta
-                                        font.family: Theme.mono
-                                        font.pixelSize: 8
+                                        width: 22
+                                        height: 22
+                                        source: Quickshell.iconPath(modelData.icon || "application-x-executable", "application-x-executable")
                                     }
                                 }
 
@@ -277,7 +332,9 @@ Scope {
                                 anchors.fill: parent
                                 hoverEnabled: true
 
-                                onEntered: appList.currentIndex = index
+                                // Only follow real mouse movement, so a still cursor
+                                // under the list doesn't steal the selection
+                                onPositionChanged: appList.currentIndex = index
                                 onClicked: {
                                     appList.currentIndex = index;
                                     root.launchSelected();

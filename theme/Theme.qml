@@ -8,6 +8,7 @@ QtObject {
     readonly property color panel: "#0b1426"
     readonly property color glass: Qt.rgba(0.027, 0.051, 0.11, 0.8)
     readonly property color panelGlass: Qt.rgba(0.039, 0.071, 0.141, 0.72)
+    readonly property color popupGlass: Qt.rgba(0.027, 0.047, 0.098, 0.94)
     readonly property color line: "#1f3355"
     readonly property color dim: "#1c2a44"
 
