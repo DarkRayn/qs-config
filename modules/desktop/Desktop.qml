@@ -22,7 +22,7 @@ Variants {
             top: Theme.popupTop
             left: Theme.gapOuter
             right: Theme.gapOuter
-            bottom: Theme.gapOuter
+            bottom: Theme.gapOuter + Theme.dockReserve
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"

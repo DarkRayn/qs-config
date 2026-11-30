@@ -38,6 +38,7 @@ QtObject {
     readonly property int radius: 12
     // Top offset for popups/desktop widgets so they sit below the bar
     readonly property int popupTop: barHeight + gap * 2
+    readonly property int dockReserve: dockHeight + gap * 2
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
