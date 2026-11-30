@@ -285,6 +285,10 @@ Variants {
                         font.family: Theme.mono
                         font.pixelSize: 13
                     }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: Quickshell.execDetached(["qs", "ipc", "call", "powerdrop", "toggle"])
+                    }
                 }
             }
         }

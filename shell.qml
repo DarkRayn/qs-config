@@ -6,6 +6,7 @@ import "modules/quicksettings"
 import "modules/launcher"
 import "modules/plugins"
 import "modules/dock"
+import "modules/powerdrop"
 
 ShellRoot {
     Bar {}
@@ -15,4 +16,5 @@ ShellRoot {
     Launcher {}
     PluginHost {}
     Dock {}
+    PowerDrop {}
 }
