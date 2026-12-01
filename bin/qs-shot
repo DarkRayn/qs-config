@@ -1,0 +1,13 @@
+#!/bin/sh
+# Screenshot to ~/Pictures/Screenshots and the clipboard.
+#   qs-shot        select a region
+#   qs-shot full   whole screen
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+f="$dir/$(date +%F_%H-%M-%S).png"
+if [ "$1" = full ]; then
+    grim - | tee "$f" | wl-copy
+    exit
+fi
+g=$(slurp) || exit 0
+grim -g "$g" - | tee "$f" | wl-copy

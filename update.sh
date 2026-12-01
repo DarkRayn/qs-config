@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pull the latest config, re-check dependencies, restart the shell.
+# Pull the latest config, re-check dependencies and links, restart the shell.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO"

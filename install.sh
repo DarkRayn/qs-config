@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Installs qs-config: dependencies, config symlink, Hyprland autostart.
-# Safe to re-run.
-#   ./install.sh                 full install
-#   ./install.sh --no-autostart  skip editing hyprland.conf
-#   ./install.sh --no-terminal   skip kitty/fastfetch/cava configs
+# Installs qs-config: dependencies, config symlinks, helper script.
+# Safe to re-run; anything it replaces is backed up with a timestamp.
+#   ./install.sh                 everything
+#   ./install.sh --no-terminal   skip kitty / fastfetch / cava / lockscreen links
+#   ./install.sh --no-autostart  skip the Hyprland autostart check
 #   ./install.sh --deps-only     only check/install packages
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 TARGET="$CFG/quickshell/default"
+HYPR_LUA="$CFG/hypr/hyprland.lua"
 HYPR_CONF="$CFG/hypr/hyprland.conf"
 
 say()  { printf '\033[36m::\033[0m %s\n' "$*"; }
@@ -37,38 +38,11 @@ install_deps() {
   fi
   if command -v qs >/dev/null; then
     if qs -c __qt_check__ 2>&1 | grep -q "built against Qt"; then
-      warn "Quickshell was built against a different Qt version. Rebuild it, e.g.: yay -S quickshell-git --rebuild"
+      warn "Quickshell was built against a different Qt version. Rebuild it:"
+      warn "  cd ~/src/quickshell-git && makepkg -si   (don't use 'yay -S quickshell-git': it picks a fork)"
     fi
   else
-    warn "Quickshell (qs) not found. Install quickshell or quickshell-git."
-  fi
-}
-
-link_config() {
-  mkdir -p "$(dirname "$TARGET")"
-  if [[ -L "$TARGET" && "$(readlink -f "$TARGET")" == "$REPO" ]]; then
-    say "Config already linked"
-    return
-  fi
-  if [[ -e "$TARGET" || -L "$TARGET" ]]; then
-    local bak="$TARGET.bak-$(date +%Y%m%d-%H%M%S)"
-    mv "$TARGET" "$bak"
-    say "Backed up existing config to $bak"
-  fi
-  ln -s "$REPO" "$TARGET"
-  say "Linked $TARGET -> $REPO"
-}
-
-add_autostart() {
-  if [[ ! -f "$HYPR_CONF" ]]; then
-    warn "No $HYPR_CONF found. Add 'exec-once = qs' to your Hyprland config yourself."
-    return
-  fi
-  if grep -Eq '^[[:space:]]*exec-once[[:space:]]*=.*\bqs\b' "$HYPR_CONF"; then
-    say "Autostart already set"
-  else
-    printf '\n# qs-config\nexec-once = qs\n' >> "$HYPR_CONF"
-    say "Added 'exec-once = qs' to $HYPR_CONF"
+    warn "Quickshell (qs) not found. Install quickshell, or build quickshell-git from the AUR."
   fi
 }
 
@@ -88,6 +62,11 @@ link_file() {
   say "Linked $dst"
 }
 
+link_shell() {
+  link_file "$REPO" "$TARGET"
+  link_file "$REPO/bin/qs-shot" "$HOME/.local/bin/qs-shot"
+}
+
 link_terminal() {
   link_file "$REPO/config/kitty/qs-theme.conf" "$CFG/kitty/qs-theme.conf"
   local kc="$CFG/kitty/kitty.conf"
@@ -98,27 +77,55 @@ link_terminal() {
     printf '\n# qs-config\ninclude qs-theme.conf\n' >> "$kc"
     say "Added include to $kc"
   fi
-  link_file "$REPO/config/fastfetch/config.jsonc" "$CFG/fastfetch/config.jsonc"
+  link_file "$REPO/config/fastfetch/config.jsonc"      "$CFG/fastfetch/config.jsonc"
+  link_file "$REPO/config/fastfetch/compact.jsonc"     "$CFG/fastfetch/compact.jsonc"
+  link_file "$REPO/config/fastfetch/small.jsonc"       "$CFG/fastfetch/small.jsonc"
   link_file "$REPO/config/fastfetch/arch-gradient.txt" "$CFG/fastfetch/arch-gradient.txt"
-  link_file "$REPO/config/fastfetch/compact.jsonc" "$CFG/fastfetch/compact.jsonc"
-  link_file "$REPO/config/fastfetch/small.jsonc" "$CFG/fastfetch/small.jsonc"
-  link_file "$REPO/config/fastfetch/arch-small.txt" "$CFG/fastfetch/arch-small.txt"
+  link_file "$REPO/config/fastfetch/arch-small.txt"    "$CFG/fastfetch/arch-small.txt"
   link_file "$REPO/config/fish/functions/qsfetch.fish" "$CFG/fish/functions/qsfetch.fish"
-  link_file "$REPO/config/cava-terminal.conf" "$CFG/cava/config"
+  link_file "$REPO/config/cava-terminal.conf"          "$CFG/cava/config"
+  link_file "$REPO/config/hyprlock/hyprlock.conf"      "$CFG/hypr/hyprlock.conf"
 }
 
-DO_LINK=1; DO_AUTOSTART=1; DO_TERM=1
+# Hyprland 0.57+ uses a Lua config. Editing it automatically is risky, so this
+# only checks and tells you what to add.
+check_hyprland() {
+  if [[ -f "$HYPR_LUA" ]]; then
+    if grep -Eq 'exec_cmd\(\s*"(uwsm app -- )?(qs|quickshell)\b' "$HYPR_LUA"; then
+      say "Hyprland autostarts qs"
+    else
+      warn "No qs autostart found in $HYPR_LUA. Add this where your other startup commands are:"
+      warn '    hl.exec_cmd("qs")'
+    fi
+    grep -q 'ipc call launcher toggle' "$HYPR_LUA" ||
+      warn 'Optional launcher bind:   hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("qs ipc call launcher toggle"))'
+    grep -q 'qs-shot' "$HYPR_LUA" ||
+      warn 'Optional screenshot binds: see "Keybinds" in README.md'
+  elif [[ -f "$HYPR_CONF" ]]; then
+    if grep -Eq '^[[:space:]]*exec-once[[:space:]]*=.*\bqs\b' "$HYPR_CONF"; then
+      say "Hyprland autostarts qs"
+    else
+      printf '\n# qs-config\nexec-once = qs\n' >> "$HYPR_CONF"
+      say "Added 'exec-once = qs' to $HYPR_CONF"
+    fi
+  else
+    warn "No Hyprland config found under $CFG/hypr"
+  fi
+}
+
+DO_LINK=1; DO_TERM=1; DO_AUTOSTART=1
 for a in "$@"; do
   case "$a" in
-    --deps-only) DO_LINK=0; DO_AUTOSTART=0; DO_TERM=0 ;;
-    --no-terminal) DO_TERM=0 ;;
+    --deps-only)    DO_LINK=0; DO_TERM=0; DO_AUTOSTART=0 ;;
+    --no-terminal)  DO_TERM=0 ;;
     --no-autostart) DO_AUTOSTART=0 ;;
+    -h|--help)      sed -n '2,8p' "$0"; exit 0 ;;
     *) warn "Unknown option: $a"; exit 1 ;;
   esac
 done
 
 install_deps
-((DO_LINK)) && link_config
-((DO_TERM)) && link_terminal
-((DO_AUTOSTART)) && add_autostart
+if ((DO_LINK)); then link_shell; fi
+if ((DO_TERM)); then link_terminal; fi
+if ((DO_AUTOSTART)); then check_hyprland; fi
 say "Done. Start it with: qs"

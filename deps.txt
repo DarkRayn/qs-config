@@ -13,3 +13,7 @@ cava
 jq
 curl
 ollama-cuda
+hyprlock
+grim
+slurp
+wl-clipboard
