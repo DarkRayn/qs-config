@@ -68,3 +68,9 @@ D-Bus name is taken.
 - **Errors at startup**: `qs log` shows them with file and line.
 - **Pixel font missing**: the theme asks for Silkscreen; without it Qt falls
   back to a normal font.
+
+## AUR packages
+
+Not installed by install.sh. Install them with:
+
+    yay -S --needed $(cat deps-aur.txt)
