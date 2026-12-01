@@ -85,6 +85,7 @@ link_terminal() {
   link_file "$REPO/config/fish/functions/qsfetch.fish" "$CFG/fish/functions/qsfetch.fish"
   link_file "$REPO/config/cava-terminal.conf"          "$CFG/cava/config"
   link_file "$REPO/config/hyprlock/hyprlock.conf"      "$CFG/hypr/hyprlock.conf"
+  link_file "$REPO/config/hypridle/hypridle.conf"      "$CFG/hypr/hypridle.conf"
 }
 
 # Hyprland 0.57+ uses a Lua config. Editing it automatically is risky, so this
@@ -97,6 +98,8 @@ check_hyprland() {
       warn "No qs autostart found in $HYPR_LUA. Add this where your other startup commands are:"
       warn '    hl.exec_cmd("qs")'
     fi
+    grep -q 'exec_cmd("hypridle")' "$HYPR_LUA" ||
+      warn 'Add hl.exec_cmd("hypridle") next to the qs line for auto-lock'
     grep -q 'ipc call launcher toggle' "$HYPR_LUA" ||
       warn 'Optional launcher bind:   hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("qs ipc call launcher toggle"))'
     grep -q 'qs-shot' "$HYPR_LUA" ||
