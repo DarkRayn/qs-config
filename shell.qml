@@ -7,6 +7,7 @@ import "modules/launcher"
 import "modules/plugins"
 import "modules/dock"
 import "modules/powerdrop"
+import "modules/wallpaper"
 
 ShellRoot {
     Bar {}
@@ -17,4 +18,6 @@ ShellRoot {
     PluginHost {}
     Dock {}
     PowerDrop {}
+    WallpaperLayer {}
+    WallpaperPicker {}
 }

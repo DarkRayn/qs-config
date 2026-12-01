@@ -26,7 +26,7 @@ Variants {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "qs-desktop"
 
         CalendarWidget { x: 0; y: 0; width: 224; height: 288 }

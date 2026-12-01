@@ -1,22 +1,34 @@
 pragma Singleton
 import QtQuick
+import "." as ThemeModule
 
-// One file for the whole look. Edit here, everything else follows.
+// One file for the whole look. Accents and surface tints follow the wallpaper
+// via Palette.qml; everything else is fixed here.
 QtObject {
-    // Surfaces
-    readonly property color bg: "#070b17"
-    readonly property color panel: "#0b1426"
-    readonly property color glass: Qt.rgba(0.027, 0.051, 0.11, 0.8)
-    readonly property color panelGlass: Qt.rgba(0.039, 0.071, 0.141, 0.72)
-    readonly property color popupGlass: Qt.rgba(0.027, 0.047, 0.098, 0.94)
-    readonly property color line: "#1f3355"
-    readonly property color dim: "#1c2a44"
+    function mix(a, b, k) {
+        return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1);
+    }
 
-    // Accents
-    readonly property color cyan: "#3fd8d0"
-    readonly property color magenta: "#ff2fd6"
-    readonly property color periwinkle: "#89b4fa"
-    readonly property color violet: "#b266ff"
+    function alpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
+
+    // Accents (wallpaper-driven)
+    readonly property color cyan: ThemeModule.Palette.accent1
+    readonly property color magenta: ThemeModule.Palette.accent2
+    readonly property color periwinkle: ThemeModule.Palette.accent3
+    readonly property color violet: ThemeModule.Palette.accent4
+
+    // Surfaces (tinted by the wallpaper)
+    readonly property color bg: ThemeModule.Palette.bg
+    readonly property color panel: ThemeModule.Palette.panel
+    readonly property color glass: alpha(mix(bg, panel, 0.35), 0.8)
+    readonly property color panelGlass: alpha(mix(bg, panel, 0.8), 0.72)
+    readonly property color popupGlass: alpha(mix(bg, panel, 0.15), 0.94)
+    readonly property color line: mix(panel, periwinkle, 0.19)
+    readonly property color dim: mix(panel, periwinkle, 0.14)
+
+    // Status colours (fixed)
     readonly property color green: "#7ee787"
     readonly property color red: "#ff4d6d"
 
@@ -39,8 +51,4 @@ QtObject {
     // Top offset for popups/desktop widgets so they sit below the bar
     readonly property int popupTop: barHeight + gap * 2
     readonly property int dockReserve: dockHeight + gap * 2
-
-    function alpha(c, a) {
-        return Qt.rgba(c.r, c.g, c.b, a);
-    }
 }

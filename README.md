@@ -2,8 +2,8 @@
 
 Quickshell setup for Hyprland on Arch/CachyOS. Cyan, magenta and violet
 cyberpunk theme: bar, desktop widgets, notifications, quick settings, launcher,
-dock, power menu, plugin system (local Ollama HUD), plus matching kitty,
-fastfetch, cava and hyprlock configs.
+dock, power menu, wallpaper picker with dynamic palette, plugin system (local
+Ollama HUD), plus matching kitty, fastfetch, cava and hyprlock configs.
 
 ## Install
 
@@ -27,14 +27,17 @@ hot-reloads on save, so edits show up immediately without a restart.
 
 ## Layout
 
-    shell.qml            entry point, lists the modules
-    theme/Theme.qml      every color, font and size; restyle here
-    services/            data singletons (audio, network, weather, cava, ...)
-    components/          reusable widgets (Panel, SegMeter, Sparkline, ...)
-    modules/             bar, desktop widgets, launcher, dock, popups
-    plugins/             plugin folders (manifest.json + QML); see new-plugin.fish
-    config/              kitty, fastfetch, cava, hyprlock, dock pins
-    bin/qs-shot          screenshot helper
+    shell.qml                 entry point, lists the modules
+    theme/Theme.qml           shared colours, fonts and sizing
+    theme/Palette.qml         wallpaper state and extracted colours
+    services/                 data singletons (audio, network, weather, cava, ...)
+    components/               reusable widgets (Panel, SegMeter, Sparkline, ...)
+    modules/                  bar, desktop widgets, launcher, dock, popups
+    modules/wallpaper/        wallpaper picker and per-screen background
+    plugins/                  plugin folders (manifest.json + QML); see new-plugin.fish
+    config/                   kitty, fastfetch, cava, hyprlock, dock pins
+    bin/qs-shot               screenshot helper
+    docs/WALLPAPER.md         wallpaper architecture, controls and troubleshooting
 
 ## Keybinds
 
@@ -43,6 +46,15 @@ Add to `~/.config/hypr/hyprland.lua`:
     hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
     hl.bind("Print", hl.dsp.exec_cmd("qs-shot"))
     hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs-shot full"))
+
+Wallpaper picker binds for this checkout:
+
+    hl.bind("SUPER + W", hl.dsp.exec_cmd("qs ipc --path /home/ray/src/qs-config call wallpaper toggle"))
+    hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs ipc --path /home/ray/src/qs-config call wallpaper close"))
+
+The explicit `--path` targets this Quickshell configuration. Update the path if
+the repository is installed elsewhere. See [Wallpaper documentation](docs/WALLPAPER.md)
+for wallpaper setup, IPC commands and troubleshooting.
 
 Other IPC calls: `qs ipc call quick toggle`, `qs ipc call powerdrop toggle`,
 `qs ipc call power toggle` (full-screen menu), `qs ipc call osd brightness`,
@@ -57,7 +69,8 @@ D-Bus name is taken.
 
 - Weather location and units: top of `services/Weather.qml`
 - Pinned dock apps: `config/dock.json` (desktop file ids)
-- Palette: `theme/Theme.qml`
+- Palette and wallpaper colours: `theme/Theme.qml` and `theme/Palette.qml`
+- Wallpapers: `~/Pictures/Wallpapers`
 
 ## Troubleshooting
 
@@ -68,6 +81,8 @@ D-Bus name is taken.
 - **Errors at startup**: `qs log` shows them with file and line.
 - **Pixel font missing**: the theme asks for Silkscreen; without it Qt falls
   back to a normal font.
+- **Wallpaper palette not updating**: confirm ImageMagick is installed with
+  `command -v magick`. See [Wallpaper troubleshooting](docs/WALLPAPER.md).
 
 ## AUR packages
 
